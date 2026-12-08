@@ -21,6 +21,8 @@ def read_notes(file_path):
         text = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError:
         raise NoteReadError("Could not read the file. Save it with UTF-8 encoding.")
+    except OSError as error:
+        raise NoteReadError(f"Could not open the file: {error.strerror}")
 
     text = text.strip()
     if not text:

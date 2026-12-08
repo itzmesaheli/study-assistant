@@ -28,11 +28,12 @@ tests/             tests
 ```
 
 ## Status
-Phase 1: the Input module reads TXT notes. Summary and quiz features are not built yet.
+Phase 1: the Input and Preprocessing modules work together. Summary and quiz features are not built yet.
 
 ## How to Run
 ```
-python src/inputs/reader.py data/sample_notes.txt
+python -m src.main data/sample_notes.txt
+python -m src.main data/sample_notes.txt 20
 python -m unittest discover -s tests -v
 ```
 
