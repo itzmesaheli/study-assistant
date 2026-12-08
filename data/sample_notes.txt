@@ -1,1 +1,6 @@
-Sample study notes  
+Operating Systems - Process Basics
+
+A process is a program in execution.
+A process moves through states: new, ready, running, waiting and terminated.
+The CPU scheduler picks which ready process runs next.
+Context switching saves the state of one process and loads another.
