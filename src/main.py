@@ -1,7 +1,10 @@
-"""Connects the Input, Preprocessing and AI modules."""
+"""Connects the Input, Preprocessing, AI and Database modules."""
+import sqlite3
 import sys
+from pathlib import Path
 
 from src.ai.summarizer import SummaryError, summarize
+from src.database import db
 from src.inputs.reader import NoteReadError, read_notes
 from src.processing.cleaner import clean_text, split_into_chunks
 from src.utils.config import load_settings
@@ -51,6 +54,13 @@ def main():
             return 1
         print("\n=== AI Summary ===")
         print(summary)
+        try:
+            conn = db.connect()
+            note_id = db.add_note(conn, Path(args[0]).name, len(raw.split()))
+            summary_id = db.add_summary(conn, note_id, model, summary)
+            print(f"\nSaved to database (summary id {summary_id}).")
+        except sqlite3.Error as error:
+            print(f"\nWarning: could not save to the database ({error}).")
     return 0
 
 
