@@ -10,12 +10,12 @@ Students spend a lot of time summarizing notes and making practice questions.
 ## Tools
 Python 3 (standard library only so far), unittest, Git and GitHub.
 
-## Current Status (Phase 1, Day 7)
+## Current Status (Phase 1, Day 8)
 | Feature | Status |
 |---|---|
 | Read TXT notes with error messages | Done |
 | Clean text and split it into chunks | Done |
-| AI summary | Pending |
+| AI summary (Google Gemini API) | Done |
 | Save results as Markdown | Pending |
 | AI quiz questions | Pending |
 | PDF support, logging, process all files | Pending |
@@ -27,18 +27,26 @@ docs/              requirements document
 src/main.py        connects the finished modules
 src/inputs/        reads files
 src/processing/    cleans and chunks text
-src/ai/            summary and quiz (not built yet)
+src/ai/            summary (quiz not built yet)
 src/outputs/       saving results (not built yet)
 src/automation/    full pipeline (not built yet)
-src/utils/         configuration (not built yet)
+src/utils/         loads settings from .env
 tests/             unit tests
 ```
+
+## Setup for AI Summary
+Create a free API key at https://aistudio.google.com/apikey, then create a file named `.env` in the project folder:
+```
+AI_API_KEY=your_key_here
+```
+Never upload `.env`. Do not put private information in notes sent to the AI service.
 
 ## How to Run
 Run from the project folder:
 ```
 python -m src.main data/sample_notes.txt
 python -m src.main data/sample_notes.txt 20
+python -m src.main data/sample_notes.txt --summary
 python -m unittest discover -s tests -v
 ```
 The optional number sets the maximum words per chunk (default 200).

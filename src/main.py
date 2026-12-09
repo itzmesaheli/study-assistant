@@ -1,17 +1,22 @@
-"""Connects the Input module to the Preprocessing module."""
+"""Connects the Input, Preprocessing and AI modules."""
 import sys
 
+from src.ai.summarizer import SummaryError, summarize
 from src.inputs.reader import NoteReadError, read_notes
 from src.processing.cleaner import clean_text, split_into_chunks
+from src.utils.config import load_settings
 
 
 def main():
     args = sys.argv[1:]
+    want_summary = "--summary" in args
+    args = [arg for arg in args if arg != "--summary"]
     if len(args) not in (1, 2):
-        print("Usage: python -m src.main <notes.txt> [words_per_chunk]")
+        print("Usage: python -m src.main <notes.txt> [words_per_chunk] [--summary]")
         return 1
 
-    max_words = 200
+    # bigger chunks for the summary mean fewer AI requests
+    max_words = 1500 if want_summary else 200
     if len(args) == 2:
         if not args[1].isdecimal() or int(args[1]) < 1:
             print("Error: words_per_chunk must be a whole number above 0.")
@@ -33,9 +38,19 @@ def main():
     print(f"Words read: {len(raw.split())}")
     print(f"Words after cleaning: {len(cleaned.split())}")
     print(f"Chunks: {len(chunks)} (up to {max_words} words each)")
-    for number, chunk in enumerate(chunks, start=1):
-        print(f"\n--- Chunk {number} ({len(chunk.split())} words) ---")
-        print(chunk)
+    if not want_summary:
+        for number, chunk in enumerate(chunks, start=1):
+            print(f"\n--- Chunk {number} ({len(chunk.split())} words) ---")
+            print(chunk)
+    else:
+        api_key, model = load_settings()
+        try:
+            summary = summarize(chunks, api_key, model)
+        except SummaryError as error:
+            print(f"Error: {error}")
+            return 1
+        print("\n=== AI Summary ===")
+        print(summary)
     return 0
 
 
