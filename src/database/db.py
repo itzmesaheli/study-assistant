@@ -60,6 +60,11 @@ def add_summary(conn, note_id, model, summary):
 
 
 # READ
+def list_notes(conn):
+    """Return all notes, newest first."""
+    return conn.execute("SELECT id, filename, word_count, created_at FROM notes ORDER BY id DESC").fetchall()
+
+
 def list_summaries(conn):
     """Return all summaries with their note file names, newest first."""
     return conn.execute(
